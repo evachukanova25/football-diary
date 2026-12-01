@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090e0b">
+<link rel="manifest" href="./manifest.json">
 <title>MY FOOTBALL JOURNEY — V3 PRO</title>
 <style>
 :root{
@@ -44,8 +45,9 @@ main{max-width:960px;margin:0 auto;padding:16px}
 .btn.ghost{background:transparent;color:var(--lime);border:1px solid var(--line);padding:6px 10px;font-size:12px}
 .btn.danger{background:rgba(248,113,113,.18);color:#fecaca;border:1px solid rgba(248,113,113,.4)}
 .btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.tag-btn{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:5px 11px;font-size:12px;cursor:pointer;font-weight:600}
+.tag-btn.active{background:rgba(251,191,36,.18);border-color:var(--amber);color:var(--amber)}
 input,select,textarea{width:100%;background:#0c130f;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;margin:4px 0 10px}
-input[type=range]{padding:4px 0;background:transparent;border:0;accent-color:var(--lime)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--lime)}
 label{font-size:12px;color:var(--muted);display:block;margin-top:4px}
 .bar{height:8px;background:#233229;border-radius:99px;overflow:hidden;margin:8px 0}
@@ -66,9 +68,6 @@ label{font-size:12px;color:var(--muted);display:block;margin-top:4px}
 .set-row{display:grid;grid-template-columns:54px 1fr 1fr 1fr 36px 32px;gap:6px;align-items:center;margin-top:6px}
 .set-row input[type=number]{margin:0;padding:6px;text-align:center;font-size:13px}
 .check{width:20px;height:20px;accent-color:var(--lime);cursor:pointer}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.chip-opt{display:inline-flex;align-items:center;gap:6px;background:#0f1612;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;cursor:pointer;margin:0}
-.chip-opt input{width:auto;margin:0;accent-color:var(--lime)}
 .meal-card{background:#0f1612;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px}
 .meal-head{display:flex;gap:12px;padding:12px;align-items:center}
 .meal-img{width:88px;height:88px;border-radius:12px;object-fit:cover;flex-shrink:0;border:1px solid var(--line);background:#18241d}
@@ -94,7 +93,7 @@ details summary{cursor:pointer;color:var(--lime);font-size:12px;font-weight:700;
     <div>
       <div class="brand">MY FOOTBALL JOURNEY · V3 PRO</div>
       <div class="title-main">Личный дневник футболистки ⚽</div>
-      <div class="sub" id="todayHeader">Воскресенье, 29 ноября 2026 г.</div>
+      <div class="sub" id="todayHeader">Вторник, 1 декабря 2026 г.</div>
     </div>
     <div class="status-chip">ACL · 7 мес. · Осторожная прогрессия</div>
   </div>
@@ -155,18 +154,26 @@ details summary{cursor:pointer;color:var(--lime);font-size:12px;font-weight:700;
       </div>
     </div>
 
-    <!-- НОВЫЙ БЛОК: ВОДА И ДОБАВКИ ДНЯ -->
-    <div class="card">
-      <div class="row wrap">
-        <b>Вода и добавки (выбранный день питания)</b>
-        <span class="pill ok" id="dashWaterPill">0 мл</span>
+    <div class="grid-2">
+      <div class="card">
+        <div class="row">
+          <b>💧 Трекер воды</b>
+          <span class="pill" id="waterStatusPill">0 / 2500 мл</span>
+        </div>
+        <div class="bar"><span id="waterBar" style="width:0%"></span></div>
+        <div class="row wrap" style="margin-top:8px">
+          <button class="btn sm" id="btnW250">+250 мл</button>
+          <button class="btn sm secondary" id="btnW500">+500 мл</button>
+          <button class="btn sm secondary" id="btnWMinus">-250 мл</button>
+        </div>
       </div>
-      <div class="row wrap" style="margin-top:10px">
-        <button class="btn sm secondary" id="btnWater250">+250 мл</button>
-        <button class="btn sm secondary" id="btnWater500">+500 мл</button>
-        <button class="btn sm ghost" id="btnWaterMinus">-250 мл</button>
+      <div class="card">
+        <div class="row">
+          <b>💊 Добавки дня</b>
+          <span class="pill ok" id="suppStatusPill">0 / 4</span>
+        </div>
+        <div id="supplementsList" style="margin-top:8px"></div>
       </div>
-      <div class="chips" id="suppChipsBox" style="margin-top:10px"></div>
     </div>
 
     <div class="card">
@@ -283,6 +290,7 @@ details summary{cursor:pointer;color:var(--lime);font-size:12px;font-weight:700;
 
     <div class="subtabs">
       <button class="subtab active" id="sn-menu">🍽 Меню 7 дней (28 блюд)</button>
+      <button class="subtab" id="sn-calc">⚖️ Калькулятор по граммам</button>
       <button class="subtab" id="sn-shop">🛒 Список покупок на неделю</button>
     </div>
 
@@ -297,43 +305,57 @@ details summary{cursor:pointer;color:var(--lime);font-size:12px;font-weight:700;
       <div class="bar"><span id="nutProgressBar" style="width:0%"></span></div>
     </div>
 
-    <!-- НОВЫЙ БЛОК: КАЛЬКУЛЯТОР ПО ГРАММАМ И ДОБАВЛЕНИЕ ПОРЦИИ -->
-    <div class="card">
-      <div class="row wrap">
-        <b>Калькулятор КБЖУ по граммам</b>
-        <span class="pill" id="gramCalcPreview">0 ккал · Б 0г · Ж 0г · У 0г</span>
-      </div>
-      <div class="grid-2" style="margin-top:8px">
-        <div>
-          <label>Продукт из базы</label>
-          <select id="gramProdSelect"></select>
-        </div>
-        <div>
-          <label>Вес порции (г)</label>
-          <input type="number" step="5" min="1" id="gramAmount" value="150">
-        </div>
-      </div>
-      <div class="grid-4">
-        <div><label>Ккал / 100г</label><input type="number" step="1" id="gramKcal100"></div>
-        <div><label>Белки / 100г</label><input type="number" step="0.1" id="gramP100"></div>
-        <div><label>Жиры / 100г</label><input type="number" step="0.1" id="gramF100"></div>
-        <div><label>Углеводы / 100г</label><input type="number" step="0.1" id="gramC100"></div>
-      </div>
-      <div class="row wrap">
-        <select id="gramMealIdx" style="max-width:210px;margin:0">
-          <option value="0">В приём: Завтрак</option>
-          <option value="1">В приём: Обед</option>
-          <option value="2">В приём: Перекус</option>
-          <option value="3">В приём: Ужин</option>
-        </select>
-        <button class="btn sm" id="btnAddGramToMeal">+ Добавить в приём дня</button>
-        <button class="btn sm secondary" id="btnSaveCustomProd">Сохранить продукт</button>
-      </div>
-    </div>
-
     <div id="nut-menu-view">
       <div class="day-strip" id="nutDayStrip"></div>
       <div id="mealsContainer"></div>
+    </div>
+
+    <div id="nut-calc-view" style="display:none">
+      <div class="card">
+        <b>Калькулятор КБЖУ по граммам</b>
+        <div class="grid-2" style="margin-top:8px">
+          <div>
+            <label>Продукт (на 100 г)</label>
+            <select id="calcFoodSelect"></select>
+          </div>
+          <div>
+            <label>Вес порции (г)</label>
+            <input type="number" id="calcGrams" value="150" min="1" step="5">
+          </div>
+          <div>
+            <label>Куда добавить при расчёте</label>
+            <select id="calcMealSlot">
+              <option value="0">Приём 1 (Завтрак)</option>
+              <option value="1">Приём 2 (Обед)</option>
+              <option value="2">Приём 3 (Перекус)</option>
+              <option value="3">Приём 4 (Ужин)</option>
+            </select>
+          </div>
+          <div>
+            <label>Итого за порцию</label>
+            <div class="metric" style="margin:4px 0 10px;padding:10px">
+              <strong id="calcResultMain" style="font-size:17px;margin:0">0 ккал</strong>
+              <span id="calcResultMacros">Б 0 г · Ж 0 г · У 0 г</span>
+            </div>
+          </div>
+        </div>
+        <div class="row wrap">
+          <button class="btn" id="btnAddCalcToMeal">Добавить в выбранный приём дня</button>
+          <button class="btn secondary" id="btnToggleCustomFood">+ Свой продукт</button>
+        </div>
+
+        <div id="customFoodForm" class="ex-card" style="display:none;margin-top:12px">
+          <b>Добавить свой продукт (на 100 г)</b>
+          <div class="grid-2" style="margin-top:6px">
+            <div><label>Название</label><input id="cfName" placeholder="Например, Творожный сырок"></div>
+            <div><label>Ккал на 100 г</label><input type="number" id="cfKcal" placeholder="220"></div>
+            <div><label>Белки на 100 г</label><input type="number" step="0.1" id="cfP" placeholder="14"></div>
+            <div><label>Жиры на 100 г</label><input type="number" step="0.1" id="cfF" placeholder="8"></div>
+            <div><label>Углеводы на 100 г</label><input type="number" step="0.1" id="cfC" placeholder="20"></div>
+          </div>
+          <button class="btn sm" id="btnSaveCustomFood">Сохранить продукт в список</button>
+        </div>
+      </div>
     </div>
 
     <div id="nut-shop-view" style="display:none">
@@ -424,10 +446,7 @@ details summary{cursor:pointer;color:var(--lime);font-size:12px;font-weight:700;
         <div><label>Энергия (1–10)</label><input type="number" min="1" max="10" id="recEnergy" value="8"></div>
         <div><label>Усталость (1–10)</label><input type="number" min="1" max="10" id="recFatigue" value="3"></div>
         <div><label>Крепатура мышц (1–10)</label><input type="number" min="1" max="10" id="recSore" value="3"></div>
-        <div>
-          <label>Боль в левом колене (0–10): <b id="recPainValLbl">0/10</b></label>
-          <input type="range" min="0" max="10" id="recPain" value="0">
-        </div>
+        <div><label>Боль в левом колене (0–10)</label><input type="number" min="0" max="10" id="recPain" value="0"></div>
         <div>
           <label>Отёк колена</label>
           <select id="recSwell"><option value="Нет">Нет</option><option value="Да">Да</option></select>
@@ -441,8 +460,16 @@ details summary{cursor:pointer;color:var(--lime);font-size:12px;font-weight:700;
           </select>
         </div>
       </div>
-      <label>Симптомы колена (быстрые отметки)</label>
-      <div class="chips" id="kneeSymChipsBox" style="margin-bottom:10px"></div>
+
+      <label>Быстрые теги симптомов левого колена</label>
+      <div class="row wrap" id="kneeTagsRow" style="margin:6px 0 10px;justify-content:flex-start">
+        <button type="button" class="tag-btn" data-tag="Щелчок без боли">Щелчок без боли</button>
+        <button type="button" class="tag-btn" data-tag="Тянущее ощущение сзади">Тянущее ощущение сзади</button>
+        <button type="button" class="tag-btn" data-tag="Утренняя скованность">Утренняя скованность</button>
+        <button type="button" class="tag-btn" data-tag="Лёгкий отёк">Лёгкий отёк</button>
+        <button type="button" class="tag-btn" data-tag="Полный комфорт">Полный комфорт</button>
+      </div>
+
       <label>Заметки о самочувствии</label>
       <input id="recNotes" placeholder="Реакция после зала, утренняя скованность, заключение врача...">
       <button class="btn" id="btnSaveRec">Сохранить запись восстановления</button>
@@ -488,7 +515,7 @@ details summary{cursor:pointer;color:var(--lime);font-size:12px;font-weight:700;
     </div>
     <div class="card">
       <b>Автосохранение и перенос данных</b>
-      <p class="small muted">Все отметки (подходы, веса, съеденные блюда, вода, добавки, самочувствие, архив) автоматически сохраняются в память вашего браузера (LocalStorage). Чтобы никогда не потерять данные или перенести их на другой телефон/ПК, скачивайте JSON-файл.</p>
+      <p class="small muted">Все отметки (подходы, веса, съеденные блюда, самочувствие, архив) автоматически сохраняются в память вашего браузера (LocalStorage). Чтобы никогда не потерять данные или перенести их на другой телефон/ПК, скачивайте JSON-файл.</p>
       <div class="row wrap">
         <button class="btn" id="btnExportJson">⬇ Скачать резервную копию (JSON)</button>
         <label class="btn secondary" style="margin:0;cursor:pointer">
@@ -520,7 +547,7 @@ details summary{cursor:pointer;color:var(--lime);font-size:12px;font-weight:700;
 
 <script>
 (function(){
-const STORAGE_KEY = 'mfj_v3_pro_ru_v3_db';
+const STORAGE_KEY = 'mfj_v3_pro_clean_v6_db';
 
 const QUOTES = [
   {en:"Discipline beats motivation when motivation fades.", ru:"Дисциплина побеждает мотивацию, когда мотивация угасает."},
@@ -531,23 +558,6 @@ const QUOTES = [
   {en:"Small daily wins create unstoppable momentum.", ru:"Маленькие ежедневные победы создают неудержимый импульс."},
   {en:"Respect the process; the comeback is always stronger than the setback.", ru:"Уважай процесс: возвращение всегда сильнее, чем шаг назад."},
   {en:"Fuel your muscles like an athlete, recover like a pro.", ru:"Питай мышцы как атлет, восстанавливайся как профессионал."}
-];
-
-const SUPPLEMENTS_LIST = ["Креатин", "Омега-3", "Коллаген", "Витамин D"];
-const KNEE_SYMPTOMS_LIST = ["Щелчки", "Смена направления", "Утренняя скованность", "Отёк"];
-
-const DEFAULT_GRAM_PRODUCTS = [
-  {name:"Грудка индейки", kcal:135, p:24, f:3.5, c:0},
-  {name:"Говядина постная", kcal:187, p:26, f:9, c:0},
-  {name:"Овсяные хлопья", kcal:365, p:12.5, f:6.5, c:61},
-  {name:"Паста (сухая)", kcal:350, p:12.5, f:1.5, c:70},
-  {name:"Картофель", kcal:82, p:2.0, f:0.1, c:17.5},
-  {name:"Творог 5%", kcal:121, p:17.2, f:5.0, c:1.8},
-  {name:"Skyr натуральный", kcal:66, p:11, f:0.2, c:4.1},
-  {name:"Греческий йогурт", kcal:90, p:8.5, f:4.0, c:4.5},
-  {name:"Яйца", kcal:143, p:12.6, f:9.5, c:0.7},
-  {name:"Банан", kcal:89, p:1.1, f:0.3, c:22.8},
-  {name:"Авокадо", kcal:160, p:2.0, f:14.7, c:8.5}
 ];
 
 const PHOTOS = {
@@ -564,6 +574,19 @@ const PHOTOS = {
   yogurt: "https://images.pexels.com/photos/1099680/pexels-photo-1099680.jpeg?auto=compress&cs=tinysrgb&w=600",
   beef_veg: "https://images.pexels.com/photos/769289/pexels-photo-769289.jpeg?auto=compress&cs=tinysrgb&w=600"
 };
+
+const BASE_FOODS_100G = [
+  {name:"Овсяные хлопья", kcal:389, p:16.9, f:6.9, c:66.3},
+  {name:"Грудка индейки (филе)", kcal:135, p:24.0, f:3.0, c:0.0},
+  {name:"Говядина постная", kcal:187, p:26.0, f:9.0, c:0.0},
+  {name:"Паста (сухой вес)", kcal:350, p:12.5, f:1.8, c:70.0},
+  {name:"Картофель", kcal:77, p:2.0, f:0.1, c:17.5},
+  {name:"Творог 5%", kcal:121, p:17.2, f:5.0, c:1.8},
+  {name:"Skyr натуральный", kcal:66, p:11.0, f:0.2, c:4.1},
+  {name:"Греческий йогурт", kcal:85, p:8.5, f:4.0, c:4.0},
+  {name:"Яйца куриные", kcal:143, p:12.6, f:9.5, c:0.7},
+  {name:"Банан", kcal:89, p:1.1, f:0.3, c:22.8}
+];
 
 const DEFAULT_WORKOUTS = {
   1: {
@@ -752,10 +775,15 @@ function createInitialState(){
     calYear: 2026,
     calMonth: 11,
     calSelectedDate: "2026-12-01",
-    gramProducts: JSON.parse(JSON.stringify(DEFAULT_GRAM_PRODUCTS)),
-    waterByDay: {1:0,2:0,3:0,4:0,5:0,6:0,0:0},
-    supplementsByDay: {1:[],2:[],3:[],4:[],5:[],6:[],0:[]},
-    kneeSymptomsDraft: [],
+    waterMl: 500,
+    supplements: {
+      creatine: false,
+      omega3: false,
+      collagen: false,
+      vitD: false
+    },
+    customFoods: [],
+    selectedKneeTags: [],
     workouts: JSON.parse(JSON.stringify(DEFAULT_WORKOUTS)),
     workoutHistory: [],
     footballSessions: [],
@@ -771,7 +799,7 @@ function createInitialState(){
       "Тяга с упором грудью": {weight:25, reps:10, date:"2026-11-19", history:[{weight:25,reps:10,date:"2026-11-19"}]}
     },
     recoveries: [
-      {date:"2026-11-29", sleep:8, energy:8, fatigue:3, sore:2, pain:0, swell:"Нет", stab:"Стабильно", symptoms:[], notes:"Колено спокойное, готова к аккуратному старту зала со вторника."}
+      {date:"2026-11-29", sleep:8, energy:8, fatigue:3, sore:2, pain:0, swell:"Нет", stab:"Стабильно", notes:"Колено спокойное, готова к аккуратному старту зала со вторника."}
     ],
     archive: [
       {
@@ -789,13 +817,12 @@ function loadDB(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
     if(!raw) return createInitialState();
-    const init = createInitialState();
     const parsed = JSON.parse(raw);
+    const init = createInitialState();
     return Object.assign(init, parsed, {
-      gramProducts: Array.isArray(parsed.gramProducts) && parsed.gramProducts.length ? parsed.gramProducts : init.gramProducts,
-      waterByDay: Object.assign({}, init.waterByDay, parsed.waterByDay || {}),
-      supplementsByDay: Object.assign({}, init.supplementsByDay, parsed.supplementsByDay || {}),
-      kneeSymptomsDraft: Array.isArray(parsed.kneeSymptomsDraft) ? parsed.kneeSymptomsDraft : []
+      supplements: Object.assign(init.supplements, parsed.supplements || {}),
+      customFoods: Array.isArray(parsed.customFoods) ? parsed.customFoods : [],
+      selectedKneeTags: Array.isArray(parsed.selectedKneeTags) ? parsed.selectedKneeTags : []
     });
   }catch(e){
     return createInitialState();
@@ -850,6 +877,37 @@ function updateTimerUI(){
   const m = String(Math.floor(Math.max(0,timerSec)/60)).padStart(2,'0');
   const s = String(Math.max(0,timerSec)%60).padStart(2,'0');
   document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+}
+
+function renderWaterAndSupplements(){
+  const targetMl = 2500;
+  const pct = Math.min(100, Math.round((db.waterMl / targetMl) * 100));
+  document.getElementById('waterStatusPill').textContent = `${db.waterMl} / ${targetMl} мл`;
+  document.getElementById('waterBar').style.width = pct + '%';
+
+  const items = [
+    {key:'creatine', label:'Креатин'},
+    {key:'omega3', label:'Омега-3'},
+    {key:'collagen', label:'Коллаген'},
+    {key:'vitD', label:'Витамин D'}
+  ];
+  const doneCnt = items.filter(it=>Boolean(db.supplements[it.key])).length;
+  document.getElementById('suppStatusPill').textContent = `${doneCnt} / ${items.length}`;
+
+  const listEl = document.getElementById('supplementsList');
+  listEl.innerHTML = `<div class="grid-2" style="gap:6px">${items.map(it=>`
+    <label class="row" style="margin:0;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:#0e1511;cursor:pointer;color:var(--text);font-size:12.5px">
+      <span>${esc(it.label)}</span>
+      <input type="checkbox" class="check" style="width:17px;height:17px" ${db.supplements[it.key]?'checked':''} data-supp="${it.key}">
+    </label>
+  `).join('')}</div>`;
+
+  listEl.querySelectorAll('input[data-supp]').forEach(chk=>{
+    chk.addEventListener('change', ()=>{
+      db.supplements[chk.dataset.supp] = chk.checked;
+      saveDB();
+    });
+  });
 }
 
 function switchTrainTab(t){
@@ -1032,51 +1090,37 @@ function renderTraining(){
   `).join('') : 'Нажмите «Сохранить тренировку» после завершения занятия, чтобы зафиксировать её в истории и пересчитать PR.';
 }
 
-// Gram calculator helpers
-function syncGramSelect(keepSelection){
-  const sel = document.getElementById('gramProdSelect');
-  if(!sel) return;
-  const prevIdx = keepSelection ? Number(sel.value) : 0;
-  sel.innerHTML = db.gramProducts.map((p,i)=>
-    `<option value="${i}">${esc(p.name)} (${p.kcal} ккал/100г)</option>`
-  ).join('');
-  sel.value = db.gramProducts[prevIdx] ? String(prevIdx) : '0';
-  applyGramProductToInputs();
+function getAllFoods100g(){
+  return BASE_FOODS_100G.concat(db.customFoods || []);
 }
-function applyGramProductToInputs(){
-  const sel = document.getElementById('gramProdSelect');
-  const p = db.gramProducts[Number(sel.value)] || db.gramProducts[0];
-  if(!p) return;
-  document.getElementById('gramKcal100').value = p.kcal;
-  document.getElementById('gramP100').value = p.p;
-  document.getElementById('gramF100').value = p.f;
-  document.getElementById('gramC100').value = p.c;
-  recalcGramBox();
-}
-function recalcGramBox(){
-  const g = Math.max(0, Number(document.getElementById('gramAmount').value) || 0);
-  const k = Number(document.getElementById('gramKcal100').value) || 0;
-  const pr = Number(document.getElementById('gramP100').value) || 0;
-  const f = Number(document.getElementById('gramF100').value) || 0;
-  const c = Number(document.getElementById('gramC100').value) || 0;
-  const factor = g / 100;
-  const out = {
-    g,
-    kcal: Math.round(k * factor),
-    p: Math.round(pr * factor * 10) / 10,
-    f: Math.round(f * factor * 10) / 10,
-    c: Math.round(c * factor * 10) / 10
-  };
-  document.getElementById('gramCalcPreview').textContent =
-    `${out.kcal} ккал · Б ${out.p}г · Ж ${out.f}г · У ${out.c}г`;
-  return out;
+
+function renderGramCalculator(){
+  const sel = document.getElementById('calcFoodSelect');
+  const prevVal = sel.value;
+  const foods = getAllFoods100g();
+  sel.innerHTML = foods.map((f, i)=> `<option value="${i}">${esc(f.name)} (${f.kcal} ккал / 100г)</option>`).join('');
+  if(prevVal !== '' && Number(prevVal) < foods.length) sel.value = prevVal;
+
+  const idx = Number(sel.value) || 0;
+  const food = foods[idx] || foods[0];
+  const grams = Math.max(0, Number(document.getElementById('calcGrams').value) || 0);
+  const ratio = grams / 100;
+
+  const kcal = Math.round(food.kcal * ratio);
+  const p = (food.p * ratio).toFixed(1).replace(/\.0$/, '');
+  const f = (food.f * ratio).toFixed(1).replace(/\.0$/, '');
+  const c = (food.c * ratio).toFixed(1).replace(/\.0$/, '');
+
+  document.getElementById('calcResultMain').textContent = `${kcal} ккал`;
+  document.getElementById('calcResultMacros').textContent = `Б ${p} г · Ж ${f} г · У ${c} г`;
 }
 
 function switchNutTab(t){
-  ['menu','shop'].forEach(k=>{
+  ['menu','calc','shop'].forEach(k=>{
     document.getElementById('sn-'+k).classList.toggle('active', k===t);
     document.getElementById('nut-'+k+'-view').style.display = k===t ? 'block' : 'none';
   });
+  if(t==='calc') renderGramCalculator();
   if(t==='shop') renderShoppingList();
 }
 
@@ -1183,6 +1227,8 @@ function renderNutrition(){
       r.readAsDataURL(f);
     });
   });
+
+  renderGramCalculator();
 }
 
 function renderShoppingList(){
@@ -1380,27 +1426,15 @@ function renderRecovery(){
   pill.className = 'pill ' + st.cls;
   pill.textContent = 'Статус: ' + st.label;
 
-  const symBox = document.getElementById('kneeSymChipsBox');
-  symBox.innerHTML = KNEE_SYMPTOMS_LIST.map(sym=>{
-    const checked = db.kneeSymptomsDraft.includes(sym) ? 'checked' : '';
-    return `<label class="chip-opt"><input type="checkbox" ${checked} data-ksym="${esc(sym)}">${esc(sym)}</label>`;
-  }).join('');
-  symBox.querySelectorAll('input[data-ksym]').forEach(chk=>{
-    chk.addEventListener('change', ()=>{
-      const sym = chk.dataset.ksym;
-      const idx = db.kneeSymptomsDraft.indexOf(sym);
-      if(chk.checked && idx === -1) db.kneeSymptomsDraft.push(sym);
-      if(!chk.checked && idx !== -1) db.kneeSymptomsDraft.splice(idx, 1);
-      saveDB();
-    });
+  document.querySelectorAll('#kneeTagsRow .tag-btn').forEach(btn=>{
+    btn.classList.toggle('active', db.selectedKneeTags.includes(btn.dataset.tag));
   });
 
   document.getElementById('recoveryHistoryList').innerHTML = db.recoveries.slice().reverse().map(r=>{
     const c = getRecoveryColor(r);
-    const syms = Array.isArray(r.symptoms) && r.symptoms.length ? ` · Симптомы: ${r.symptoms.join(', ')}` : '';
     return `<div class="ex-card">
       <div class="row"><b>${esc(r.date)}</b><span class="pill ${c.cls}">${c.label}</span></div>
-      <div class="small muted">Сон: ${r.sleep}ч · Энергия: ${r.energy}/10 · Усталость: ${r.fatigue}/10 · Боль колена: <b>${r.pain}/10</b> · Отёк: ${esc(r.swell)} · ${esc(r.stab)}${esc(syms)}</div>
+      <div class="small muted">Сон: ${r.sleep}ч · Энергия: ${r.energy}/10 · Усталость: ${r.fatigue}/10 · Боль колена: <b>${r.pain}/10</b> · Отёк: ${esc(r.swell)} · ${esc(r.stab)}</div>
       ${r.notes?`<div class="small" style="margin-top:4px">${esc(r.notes)}</div>`:''}
     </div>`;
   }).join('');
@@ -1421,7 +1455,7 @@ function buildWeeklyReportText(){
     `1. Тренировки: силовых в истории — ${db.workoutHistory.length}, футбольных/беговых — ${db.footballSessions.length}.`,
     `2. Вес: последний ${lastW?lastW.val+' кг':'—'} (записей: ${db.weights.length}).`,
     `3. Питание: выполнено ${eaten}/${total} приёмов (${Math.round(eaten/total*100)}%). Среднее по отмеченным дням: ${Math.round(kcalSum/7)} ккал/день, белок ${Math.round(protSum/7)} г/день.`,
-    `4. Колено (ACL ~7 мес.): макс. боль за неделю ${maxPain}/10, средний сон ${avgSleep} ч.`,
+    `4. Колено (ACL ~7 мес.): макс. боль за неделю ${maxPain}/10, средний сон ${avgSleep} ч, вода ${db.waterMl} мл.`,
     "5. Рефлексия:",
     `   • Главная победа: ${document.getElementById('revWin').value || '—'}`,
     `   • Что улучшилось: ${document.getElementById('revImp').value || '—'}`,
@@ -1473,26 +1507,6 @@ function renderAll(){
   document.getElementById('dashNutrition').textContent = `${eatenM.length} / 4`;
   document.getElementById('dashMacros').textContent = `${Math.round(eKcal)} ккал · ${Math.round(eProt)} г белка`;
 
-  const wMl = Number(db.waterByDay[d]) || 0;
-  document.getElementById('dashWaterPill').textContent = `${wMl} мл`;
-  const activeSupps = Array.isArray(db.supplementsByDay[d]) ? db.supplementsByDay[d] : [];
-  const suppBox = document.getElementById('suppChipsBox');
-  suppBox.innerHTML = SUPPLEMENTS_LIST.map(s=>{
-    const checked = activeSupps.includes(s) ? 'checked' : '';
-    return `<label class="chip-opt"><input type="checkbox" ${checked} data-supp="${esc(s)}">${esc(s)}</label>`;
-  }).join('');
-  suppBox.querySelectorAll('input[data-supp]').forEach(chk=>{
-    chk.addEventListener('change', ()=>{
-      const s = chk.dataset.supp;
-      const arr = db.supplementsByDay[d] || [];
-      const i = arr.indexOf(s);
-      if(chk.checked && i === -1) arr.push(s);
-      if(!chk.checked && i !== -1) arr.splice(i, 1);
-      db.supplementsByDay[d] = arr;
-      saveDB();
-    });
-  });
-
   const tw = db.workouts[db.selectedTrainDay];
   const doneSets = tw.exercises.reduce((a,ex)=>a+ex.sets.filter(s=>s.done).length,0);
   const totSets = tw.exercises.reduce((a,ex)=>a+ex.sets.length,0);
@@ -1503,7 +1517,7 @@ function renderAll(){
   document.getElementById('dashDayPct').textContent = pct + '%';
   document.getElementById('dashDayBar').style.width = pct + '%';
 
-  syncGramSelect(true);
+  renderWaterAndSupplements();
   renderTraining();
   renderNutrition();
   renderCalendar();
@@ -1527,56 +1541,9 @@ document.getElementById('btnGoProg').addEventListener('click', ()=> goPage('prog
 document.getElementById('btnGoRev').addEventListener('click', ()=> goPage('review'));
 document.getElementById('btnDashBackup').addEventListener('click', exportBackup);
 
-document.getElementById('btnWater250').addEventListener('click', ()=>{
-  const d = db.selectedNutDay;
-  db.waterByDay[d] = (Number(db.waterByDay[d]) || 0) + 250;
-  saveDB();
-});
-document.getElementById('btnWater500').addEventListener('click', ()=>{
-  const d = db.selectedNutDay;
-  db.waterByDay[d] = (Number(db.waterByDay[d]) || 0) + 500;
-  saveDB();
-});
-document.getElementById('btnWaterMinus').addEventListener('click', ()=>{
-  const d = db.selectedNutDay;
-  db.waterByDay[d] = Math.max(0, (Number(db.waterByDay[d]) || 0) - 250);
-  saveDB();
-});
-
-document.getElementById('gramProdSelect').addEventListener('change', applyGramProductToInputs);
-['gramAmount','gramKcal100','gramP100','gramF100','gramC100'].forEach(id=>{
-  document.getElementById(id).addEventListener('input', recalcGramBox);
-});
-document.getElementById('btnAddGramToMeal').addEventListener('click', ()=>{
-  const d = db.selectedNutDay;
-  const mIdx = Number(document.getElementById('gramMealIdx').value) || 0;
-  const pIdx = Number(document.getElementById('gramProdSelect').value) || 0;
-  const prod = db.gramProducts[pIdx] || {name:"Продукт"};
-  const calc = recalcGramBox();
-  if(calc.g <= 0){ notify('Укажите вес в граммах'); return; }
-  const meal = db.meals[d][mIdx];
-  meal.kcal = Math.round(meal.kcal + calc.kcal);
-  meal.p = Math.round((meal.p + calc.p) * 10) / 10;
-  meal.f = Math.round((meal.f + calc.f) * 10) / 10;
-  meal.c = Math.round((meal.c + calc.c) * 10) / 10;
-  meal.ingredients.push({n: prod.name, g: calc.g});
-  saveDB();
-  notify(`Добавлено в «${meal.type}» (${calc.g} г)`);
-});
-document.getElementById('btnSaveCustomProd').addEventListener('click', ()=>{
-  const name = prompt('Название продукта для калькулятора:');
-  if(!name || !name.trim()) return;
-  db.gramProducts.unshift({
-    name: name.trim(),
-    kcal: Number(document.getElementById('gramKcal100').value) || 0,
-    p: Number(document.getElementById('gramP100').value) || 0,
-    f: Number(document.getElementById('gramF100').value) || 0,
-    c: Number(document.getElementById('gramC100').value) || 0
-  });
-  saveDB();
-  syncGramSelect(false);
-  notify('Продукт сохранён');
-});
+document.getElementById('btnW250').addEventListener('click', ()=>{ db.waterMl += 250; saveDB(); notify('+250 мл воды'); });
+document.getElementById('btnW500').addEventListener('click', ()=>{ db.waterMl += 500; saveDB(); notify('+500 мл воды'); });
+document.getElementById('btnWMinus').addEventListener('click', ()=>{ db.waterMl = Math.max(0, db.waterMl - 250); saveDB(); notify('-250 мл воды'); });
 
 document.getElementById('st-gym').addEventListener('click', ()=> switchTrainTab('gym'));
 document.getElementById('st-football').addEventListener('click', ()=> switchTrainTab('football'));
@@ -1603,7 +1570,57 @@ document.getElementById('btnSaveFb').addEventListener('click', ()=>{
 });
 
 document.getElementById('sn-menu').addEventListener('click', ()=> switchNutTab('menu'));
+document.getElementById('sn-calc').addEventListener('click', ()=> switchNutTab('calc'));
 document.getElementById('sn-shop').addEventListener('click', ()=> switchNutTab('shop'));
+
+document.getElementById('calcFoodSelect').addEventListener('change', renderGramCalculator);
+document.getElementById('calcGrams').addEventListener('input', renderGramCalculator);
+
+document.getElementById('btnAddCalcToMeal').addEventListener('click', ()=>{
+  const foods = getAllFoods100g();
+  const food = foods[Number(document.getElementById('calcFoodSelect').value) || 0] || foods[0];
+  const grams = Math.max(1, Number(document.getElementById('calcGrams').value) || 100);
+  const slotIdx = Number(document.getElementById('calcMealSlot').value) || 0;
+  const ratio = grams / 100;
+  const addKcal = Math.round(food.kcal * ratio);
+  const addP = Math.round(food.p * ratio);
+  const addF = Math.round(food.f * ratio);
+  const addC = Math.round(food.c * ratio);
+
+  const d = db.selectedNutDay;
+  const meal = db.meals[d][slotIdx];
+  meal.kcal = Math.round(meal.kcal + addKcal);
+  meal.p = Math.round(meal.p + addP);
+  meal.f = Math.round(meal.f + addF);
+  meal.c = Math.round(meal.c + addC);
+  meal.ingredients.push({n: food.name, g: grams});
+  saveDB();
+  notify(`Добавлено ${grams} г «${food.name}» в ${meal.type}`);
+});
+
+document.getElementById('btnToggleCustomFood').addEventListener('click', ()=>{
+  const box = document.getElementById('customFoodForm');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+});
+
+document.getElementById('btnSaveCustomFood').addEventListener('click', ()=>{
+  const name = document.getElementById('cfName').value.trim();
+  const kcal = Number(document.getElementById('cfKcal').value);
+  const p = Number(document.getElementById('cfP').value) || 0;
+  const f = Number(document.getElementById('cfF').value) || 0;
+  const c = Number(document.getElementById('cfC').value) || 0;
+  if(!name || !kcal){ notify('Укажите название и калории продукта'); return; }
+  db.customFoods.push({name, kcal, p, f, c});
+  document.getElementById('cfName').value = '';
+  document.getElementById('cfKcal').value = '';
+  document.getElementById('cfP').value = '';
+  document.getElementById('cfF').value = '';
+  document.getElementById('cfC').value = '';
+  document.getElementById('customFoodForm').style.display = 'none';
+  saveDB();
+  notify('Свой продукт сохранён');
+});
+
 document.getElementById('btnCopyShop').addEventListener('click', ()=>{
   const map = {};
   Object.values(db.meals).forEach(dm=>dm.forEach(m=>m.ingredients.forEach(i=>map[i.n]=(map[i.n]||0)+i.g)));
@@ -1635,8 +1652,21 @@ document.getElementById('btnSaveWeight').addEventListener('click', ()=>{
   notify(`Вес ${val} кг сохранён`);
 });
 
-document.getElementById('recPain').addEventListener('input', e=>{
-  document.getElementById('recPainValLbl').textContent = `${e.target.value}/10`;
+document.querySelectorAll('#kneeTagsRow .tag-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const tag = btn.dataset.tag;
+    const idx = db.selectedKneeTags.indexOf(tag);
+    if(idx >= 0) db.selectedKneeTags.splice(idx, 1);
+    else db.selectedKneeTags.push(tag);
+
+    const notesInput = document.getElementById('recNotes');
+    const curParts = notesInput.value.split(',').map(s=>s.trim()).filter(Boolean);
+    const allTags = Array.from(document.querySelectorAll('#kneeTagsRow .tag-btn')).map(b=>b.dataset.tag);
+    const manualParts = curParts.filter(part=> !allTags.includes(part));
+    const merged = manualParts.concat(db.selectedKneeTags);
+    notesInput.value = merged.join(', ');
+    saveDB();
+  });
 });
 
 document.getElementById('btnSaveRec').addEventListener('click', ()=>{
@@ -1649,10 +1679,9 @@ document.getElementById('btnSaveRec').addEventListener('click', ()=>{
     pain: Number(document.getElementById('recPain').value) || 0,
     swell: document.getElementById('recSwell').value,
     stab: document.getElementById('recStab').value,
-    symptoms: db.kneeSymptomsDraft.slice(),
     notes: document.getElementById('recNotes').value
   });
-  db.kneeSymptomsDraft = [];
+  db.selectedKneeTags = [];
   document.getElementById('recNotes').value = '';
   saveDB();
   notify('Самочувствие сохранено');
@@ -1704,7 +1733,10 @@ document.getElementById('btnResetData').addEventListener('click', ()=>{
   }
 });
 
-syncGramSelect(false);
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
 renderAll();
 })();
 </script>
