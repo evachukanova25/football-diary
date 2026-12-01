@@ -1,4 +1,4 @@
-const CACHE_NAME = 'football-diary-v4-pro';
+const CACHE_NAME = 'football-diary-v5-pro'
 const ASSETS = [
   './',
   './index.html',
