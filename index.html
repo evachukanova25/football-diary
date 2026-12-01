@@ -1712,7 +1712,7 @@ document.getElementById('importJsonInput').addEventListener('change', ev=>{
   if(!f) return;
   const r = new FileReader();
   r.onload = ()=>{
-    try{
+try{
       const parsed = JSON.parse(r.result);
       if(!parsed.workouts || !parsed.meals) throw new Error();
       db = parsed;
@@ -1736,7 +1736,7 @@ if('serviceWorker' in navigator){
 }
 
 renderAll();
-
+});
 </script>
 </body>
 </html>
